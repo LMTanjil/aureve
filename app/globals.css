@@ -1,26 +1,661 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Aureve design system
+   Restrained, monochrome, editorial. Light geometric sans, hairline borders,
+   square corners, fluid gutters, generous imagery. See CLAUDE.md for usage.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Raw tokens (CSS variables that flip for dark mode / respond to viewport)
+   -------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Monochrome palette */
+  --canvas: #ffffff;          /* page background */
+  --surface: #fbfbfb;         /* listing / panel background */
+  --surface-strong: #f2f2f2;  /* chips, hover rows, skeletons */
+  --ink: #000000;             /* primary text, primary buttons, strong strokes */
+  --ink-muted: #6b6b6b;       /* secondary text — AA contrast on canvas */
+  --ink-subtle: #999999;      /* disabled, strikethrough prices, placeholders */
+  --line: #d9d9d9;            /* default hairline (cards, inputs) */
+  --line-soft: #ebebeb;       /* dividers inside dense UI */
+  --line-strong: #000000;     /* hover / selected / focus stroke */
+  --danger: #b3261e;          /* errors only — never decorative */
+  --scrim: rgb(255 255 255 / 0.8); /* translucent header backdrop */
+
+  /* Fluid page gutter: 16→24px (375–767), 24px (768–1023), 24→64px (1024–1920) */
+  --gutter: clamp(1rem, calc(1rem + (100vw - 375px) * 0.0204), 1.5rem);
+  /* Fluid grid gap: 8→16px, 16px, 16→24px over the same ranges */
+  --grid-gap: clamp(0.5rem, calc(0.5rem + (100vw - 375px) * 0.0204), 1rem);
+  /* Vertical rhythm between page sections */
+  --section-space: clamp(3rem, calc(2rem + 4vw), 7.5rem);
+
+  /* Fixed chrome heights */
+  --header-height: 3.75rem;   /* 60px */
+  --strip-height: 2.25rem;    /* 36px announcement strip */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gutter: 1.5rem;
+    --grid-gap: 1rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (min-width: 64rem) {
+  :root {
+    --gutter: clamp(1.5rem, calc(1.5rem + (100vw - 1024px) * 0.0446), 4rem);
+    --grid-gap: clamp(1rem, calc(1rem + (100vw - 1024px) * 0.0089), 1.5rem);
+    --header-height: 4.5rem;  /* 72px */
+    --strip-height: 3rem;     /* 48px */
+  }
+}
+
+/* Dark: follow the OS unless the page forces light; data-theme="dark" forces dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #000000;
+    --surface: #0d0d0d;
+    --surface-strong: #1a1a1a;
+    --ink: #ffffff;
+    --ink-muted: #a3a3a3;
+    --ink-subtle: #6b6b6b;
+    --line: #3a3a3a;
+    --line-soft: #262626;
+    --line-strong: #ffffff;
+    --danger: #f2b8b5;
+    --scrim: rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --canvas: #000000;
+  --surface: #0d0d0d;
+  --surface-strong: #1a1a1a;
+  --ink: #ffffff;
+  --ink-muted: #a3a3a3;
+  --ink-subtle: #6b6b6b;
+  --line: #3a3a3a;
+  --line-soft: #262626;
+  --line-strong: #ffffff;
+  --danger: #f2b8b5;
+  --scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   2. Tailwind theme — maps tokens to utilities and trims defaults so only
+      on-system values exist (no stray reds, no rounded-lg, no off-scale sizes).
+   -------------------------------------------------------------------------- */
+@theme inline {
+  /* Colors: bg-canvas, text-ink-muted, border-line-strong, … */
+  --color-*: initial;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
+  --color-white: #ffffff; /* fixed, for text over imagery */
+  --color-black: #000000;
+
+  /* Fonts */
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid spacing: px-gutter, gap-grid, py-section, h-header, top-header, … */
+  --spacing-gutter: var(--gutter);
+  --spacing-grid: var(--grid-gap);
+  --spacing-section: var(--section-space);
+  --spacing-header: var(--header-height);
+  --spacing-strip: var(--strip-height);
+}
+
+/* `static` keeps every variable emitted, since base/component CSS reads them via var(). */
+@theme static {
+  /* Type scale — every step on a 1.5 line-height and 0.4px tracking */
+  --text-*: initial;
+  --text-2xs: 0.625rem;   /* 10 — legal, micro labels */
+  --text-2xs--line-height: 1.5;
+  --text-xs: 0.75rem;     /* 12 — captions, eyebrows, badges */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.8125rem;   /* 13 — UI default: nav, product name, price, buttons */
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;      /* 16 — paragraphs, inputs on touch */
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;     /* 20 */
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.375rem;    /* 22 */
+  --text-xl--line-height: 1.5;
+  --text-2xl: 1.5rem;     /* 24 */
+  --text-2xl--line-height: 1.5;
+  --text-3xl: 2rem;       /* 32 */
+  --text-3xl--line-height: 1.4;
+  --text-4xl: 2.5rem;     /* 40 */
+  --text-4xl--line-height: 1.3;
+  --text-5xl: 4rem;       /* 64 */
+  --text-5xl--line-height: 1.2;
+  --text-6xl: 5rem;       /* 80 */
+  --text-6xl--line-height: 1.2;
+
+  --tracking-normal: 0.025rem; /* 0.4px — the house tracking */
+  --tracking-eyebrow: 0.12em;
+
+  /* Breakpoints: 768 tablet, 1024 desktop, 1280, 1440, 1920 */
+  --breakpoint-2xl: 90rem;
+  --breakpoint-3xl: 120rem;
+
+  /* Containers (max-w-page, max-w-narrow, max-w-form) */
+  --container-page: 120rem;  /* 1920 */
+  --container-narrow: 48rem; /* 768 — editorial copy */
+  --container-form: 25rem;   /* 400 — auth, checkout steps */
+
+  /* Square by default; only hairline-soft and pills */
+  --radius-*: initial;
+  --radius-xs: 0.125rem;
+
+  /* Imagery: aspect-portrait is the default product / editorial crop */
+  --aspect-portrait: 4 / 5;
+  --aspect-landscape: 3 / 2;
+  --aspect-wide: 21 / 9;
+  --aspect-story: 9 / 16;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-soft: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-expo: cubic-bezier(0.075, 0.82, 0.165, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-standard);
+}
+
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line); /* every `border` is a soft hairline by default */
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: var(--header-height);
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    letter-spacing: var(--tracking-normal);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 300; /* headings are light, never bold */
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  strong, b {
+    font-weight: 500;
+  }
+
+  hr {
+    border-color: var(--color-line-soft);
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-line-strong);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-subtle);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Typography roles — fluid between mobile and desktop
+   -------------------------------------------------------------------------- */
+@utility type-display {
+  font-size: clamp(2.5rem, calc(1.6rem + 3.8vw), 5rem);
+  line-height: 1.2;
+  font-weight: 300;
+}
+@utility type-h1 {
+  font-size: clamp(2rem, calc(1.4rem + 2.6vw), 4rem);
+  line-height: 1.2;
+  font-weight: 300;
+}
+@utility type-h2 {
+  font-size: clamp(1.75rem, calc(1.45rem + 1.25vw), 2.5rem);
+  line-height: 1.3;
+  font-weight: 300;
+}
+@utility type-h3 {
+  font-size: clamp(1.375rem, calc(1.2rem + 0.75vw), 2rem);
+  line-height: 1.4;
+  font-weight: 400;
+}
+@utility type-h4 {
+  font-size: clamp(1.25rem, calc(1.15rem + 0.4vw), 1.5rem);
+  line-height: 1.5;
+  font-weight: 400;
+}
+@utility type-body-lg {
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+@utility type-body {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+@utility type-caption {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+@utility type-micro {
+  font-size: var(--text-2xs);
+  line-height: 1.5;
+}
+@utility type-eyebrow {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+/* --------------------------------------------------------------------------
+   5. Layout primitives
+   -------------------------------------------------------------------------- */
+
+/* Page-width wrapper with the fluid gutter. Content is full-width up to 1920px. */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Readable column for editorial copy. */
+@utility container-narrow {
+  width: 100%;
+  max-width: calc(var(--container-narrow) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Single-column forms (auth, address, checkout steps). */
+@utility container-form {
+  width: 100%;
+  max-width: calc(var(--container-form) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Break out of a container's gutter to touch the viewport edges. */
+@utility bleed {
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+/* Vertical rhythm between page sections. */
+@utility section {
+  padding-block: var(--section-space);
+}
+
+/* 12-column layout grid with the fluid gap. Children use col-span-*. */
+@utility grid-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+/* Product listing grid: 2 → 3 (≥1024) → 4 (≥1440) columns. */
+@utility grid-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: calc(var(--grid-gap) * 3);
+
+  @media (min-width: 64rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (min-width: 90rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Horizontal scroll-snap rail (category tiles, carousels on touch). */
+@utility rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(42%, 1fr);
+  gap: var(--grid-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  & > * {
+    scroll-snap-align: start;
+  }
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    grid-auto-columns: minmax(28%, 1fr);
+  }
+  @media (min-width: 64rem) {
+    grid-auto-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
+}
+
+/* Media frame: crops any image/video to the frame's aspect ratio. Pair with aspect-*. */
+@utility media {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-strong);
+  & > img,
+  & > video,
+  & > picture,
+  & > picture > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Sticky translucent header bar. */
+@utility header-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-height);
+  background: var(--color-scrim);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-line-soft);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Components (in the components layer, so any utility can override them)
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* Buttons: square, hairline-bordered, 13px label. Size and color come from
+     variables, so modifiers compose in any order. */
+  .btn {
+    --btn-h: 3rem;            /* 48px */
+    --btn-px: 2.5rem;         /* 40px */
+    --btn-bg: var(--color-ink);
+    --btn-fg: var(--color-canvas);
+    --btn-border: var(--color-ink);
+    --btn-bg-hover: color-mix(in srgb, var(--color-ink) 82%, var(--color-canvas));
+    --btn-fg-hover: var(--btn-fg);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--btn-h);
+    padding: 0 var(--btn-px);
+    border: 1px solid var(--btn-border);
+    border-radius: 0;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-normal);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition-property: background-color, color, border-color, opacity;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-standard);
+
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background: var(--btn-bg-hover);
+      color: var(--btn-fg-hover);
+    }
+    &:disabled,
+    &[aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    & svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      flex-shrink: 0;
+    }
+  }
+
+  /* Solid ink (default). */
+  .btn-primary {
+    --btn-bg: var(--color-ink);
+    --btn-fg: var(--color-canvas);
+    --btn-border: var(--color-ink);
+    --btn-bg-hover: color-mix(in srgb, var(--color-ink) 82%, var(--color-canvas));
+    --btn-fg-hover: var(--color-canvas);
+  }
+  /* Outline; fills with ink on hover. */
+  .btn-secondary {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-ink);
+    --btn-border: var(--color-ink);
+    --btn-bg-hover: var(--color-ink);
+    --btn-fg-hover: var(--color-canvas);
+  }
+  /* For use over imagery: white with black text, regardless of theme. */
+  .btn-inverse {
+    --btn-bg: var(--color-white);
+    --btn-fg: var(--color-black);
+    --btn-border: var(--color-white);
+    --btn-bg-hover: color-mix(in srgb, var(--color-white) 85%, var(--color-black));
+    --btn-fg-hover: var(--color-black);
+  }
+  /* Borderless, for toolbars and icon buttons. */
+  .btn-ghost {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-ink);
+    --btn-border: transparent;
+    --btn-bg-hover: var(--color-surface-strong);
+    --btn-fg-hover: var(--color-ink);
+  }
+
+  .btn-sm {
+    --btn-h: 2.25rem; /* 36px */
+    --btn-px: 1rem;
+  }
+  .btn-lg {
+    --btn-h: 3.25rem; /* 52px — add-to-bag, checkout */
+    --btn-px: 2.5rem;
+    font-size: var(--text-base);
+  }
+  .btn-icon {
+    --btn-px: 0;
+    width: var(--btn-h);
+  }
+  .btn-block {
+    width: 100%;
+  }
+
+  /* Links: 1px underline that draws in from the left on hover and retracts to the right. */
+  .link {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+    background-size: 0% 1px;
+    padding-bottom: 1px;
+    transition: background-size 200ms ease-out;
+    &:hover {
+      background-position: 0% 100%;
+      background-size: 100% 1px;
+    }
+  }
+  /* Always underlined; on hover the line retracts and redraws (for inline links in copy). */
+  .link-underline {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0% 100%;
+    background-size: 100% 1px;
+    padding-bottom: 1px;
+    &:hover {
+      animation: link-redraw 600ms var(--ease-standard);
+    }
+  }
+  /* Quiet navigation/meta link: muted until hovered. */
+  .link-muted {
+    color: var(--color-ink-muted);
+    transition: color 150ms var(--ease-standard);
+    &:hover {
+      color: var(--color-ink);
+    }
+  }
+
+  /* Form fields */
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+  }
+  .field {
+    display: block;
+    width: 100%;
+    height: 3rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: var(--text-base); /* 16px on touch prevents iOS zoom */
+    transition: border-color 150ms var(--ease-standard);
+    &:hover {
+      border-color: var(--color-ink-subtle);
+    }
+    &:focus {
+      outline: none;
+      border-color: var(--color-line-strong);
+    }
+    &[aria-invalid="true"] {
+      border-color: var(--color-danger);
+    }
+    @media (min-width: 64rem) {
+      font-size: var(--text-sm);
+    }
+  }
+  .field-error {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: var(--text-xs);
+    color: var(--color-danger);
+  }
+
+  /* Pill chip: filters, sizes, color counts. The only rounded element. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2rem;
+    padding: 0 0.875rem;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: var(--color-surface-strong);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    transition: border-color 150ms var(--ease-standard);
+    &:hover,
+    &[aria-pressed="true"],
+    &[aria-selected="true"] {
+      border-color: var(--color-line-strong);
+    }
+  }
+
+  /* Text-only product badge ("New", "Online only") — no boxes. */
+  .badge {
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+  }
+
+  /* Prices */
+  .price {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .price-was {
+    color: var(--color-ink-subtle);
+    text-decoration: line-through;
+    font-weight: 300;
+  }
+
+  /* Card: hairline frame that darkens on hover (for tiles that need a border). */
+  .card {
+    border: 1px solid var(--color-line);
+    background: var(--color-canvas);
+    transition: border-color 200ms var(--ease-standard);
+    &:hover {
+      border-color: var(--color-line-strong);
+    }
+  }
+}
+
+@keyframes link-redraw {
+  0% {
+    background-position: 100% 100%;
+    background-size: 100% 1px;
+  }
+  45% {
+    background-position: 100% 100%;
+    background-size: 0% 1px;
+  }
+  55% {
+    background-position: 0% 100%;
+    background-size: 0% 1px;
+  }
+  100% {
+    background-position: 0% 100%;
+    background-size: 100% 1px;
+  }
 }
