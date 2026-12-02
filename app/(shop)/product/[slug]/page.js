@@ -5,6 +5,7 @@ import { PlusIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { PurchasePanel } from "@/components/product/purchase-panel";
+import { Breadcrumbs } from "@/components/storefront/breadcrumbs";
 import { SectionHeading } from "@/components/storefront/section-heading";
 import { formatDiscount, formatPrice } from "@/lib/format";
 import { getCategory, getProduct, getProducts, getRelatedProducts, toCardProps } from "@/lib/storefront/catalog";
@@ -116,29 +117,6 @@ function ProductSkeleton() {
         </div>
       </div>
     </div>
-  );
-}
-
-function Breadcrumbs({ items }) {
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-x-2 type-caption text-ink-muted">
-        {items.map((item, i) => (
-          <li key={item.label} className="flex items-center gap-x-2">
-            {i > 0 && <span aria-hidden="true">/</span>}
-            {item.href ? (
-              <Link href={item.href} className="link-muted">
-                {item.label}
-              </Link>
-            ) : (
-              <span aria-current="page" className="text-ink">
-                {item.label}
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }
 
