@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { AccountIcon, BagIcon, SearchIcon } from "@/components/icons";
+import { AccountIcon, BagIcon } from "@/components/icons";
 import { MobileMenu } from "@/components/storefront/mobile-menu";
+import { HeaderSearch } from "@/components/storefront/header-search";
 import { ANNOUNCEMENT, PRIMARY_NAV } from "@/lib/storefront/content";
 
 const SECONDARY_NAV = [
-  { label: "Account", href: "/dashboard" },
+  { label: "Account", href: "/profile" },
   { label: "Client care", href: "/help/contact" },
   { label: "Stores", href: "/stores" },
 ];
 
-// Static on purpose: no session read here, so the shell prerenders. /dashboard
+// Static on purpose: no session read here, so the shell prerenders. /profile
 // sends signed-out visitors to /login via proxy.js.
 export function SiteHeader() {
   return (
@@ -19,7 +20,8 @@ export function SiteHeader() {
       </p>
 
       <header className="header-bar">
-        <div className="container-page grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4">
+        {/* relative: <HeaderSearch> positions its field and results against this row. */}
+        <div className="container-page relative grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="flex items-center">
             <MobileMenu nav={PRIMARY_NAV} secondary={SECONDARY_NAV} />
             <nav aria-label="Main" className="hidden lg:block">
@@ -40,10 +42,8 @@ export function SiteHeader() {
           </Link>
 
           <div className="flex items-center justify-end gap-1">
-            <Link href="/search" aria-label="Search" className="btn btn-ghost btn-icon btn-sm">
-              <SearchIcon />
-            </Link>
-            <Link href="/dashboard" aria-label="Account" className="btn btn-ghost btn-icon btn-sm hidden md:inline-flex">
+            <HeaderSearch />
+            <Link href="/profile" aria-label="Account" className="btn btn-ghost btn-icon btn-sm hidden md:inline-flex">
               <AccountIcon />
             </Link>
             <Link href="/bag" aria-label="Shopping bag" className="btn btn-ghost btn-icon btn-sm">
