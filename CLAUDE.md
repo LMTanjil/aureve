@@ -25,6 +25,7 @@ There is no test framework yet. Env vars live in `.env.local` (`DATABASE_URL`, `
 ## Next.js 16 specifics that bite
 
 - `cacheComponents: true` is on. Anything reading `cookies()`/`headers()` (including `getCurrentUser`/`requireUser`) must render inside a `<Suspense>` boundary or the build fails. Same for client components using `useSearchParams` (see `app/(auth)/login/page.js`). Keep session reads out of layout top levels.
+- Error boundaries receive `retry` (re-fetch and re-render) as well as `reset`. `app/(shop)/error.js` is the storefront's "Something went wrong" page, for example during a database outage. It renders inside the shop layout, so the header and footer stay. There is no `global-error.js` yet.
 - Middleware is now `proxy.js` (exports `proxy`), running on the Node.js runtime. Treat it as an optimistic check only.
 
 ## Auth architecture
