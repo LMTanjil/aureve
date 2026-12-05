@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArtDirectedMedia, Media } from "@/components/media";
 import { ProductCard } from "@/components/product-card";
+import { JournalCard } from "@/components/storefront/journal-card";
 import { SectionHeading } from "@/components/storefront/section-heading";
 import { getProducts, toCardProps } from "@/lib/storefront/catalog";
 import { CAMPAIGNS, CATEGORIES, HERO, JOURNAL, SERVICES, STORY } from "@/lib/storefront/content";
@@ -196,18 +197,7 @@ function Journal() {
       <ul className="grid gap-x-grid gap-y-10 md:grid-cols-3">
         {JOURNAL.map((story) => (
           <li key={story.href}>
-            <Link href={story.href} className="group block">
-              <Media
-                src={story.image}
-                alt=""
-                label={story.category}
-                sizes="(min-width: 768px) 33vw, 100vw"
-                className="aspect-landscape"
-                innerClassName="transition-transform duration-700 ease-soft group-hover:scale-[1.03]"
-              />
-              <p className="type-eyebrow mt-4 text-ink-muted">{story.category}</p>
-              <h3 className="type-h4 mt-1">{story.title}</h3>
-            </Link>
+            <JournalCard story={story} />
           </li>
         ))}
       </ul>
