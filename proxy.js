@@ -4,7 +4,7 @@ import { verifyAccessToken } from "@/lib/auth/tokens";
 
 // Optimistic check only (JWT signature + expiry, no DB). Real authorization
 // happens next to the data via getCurrentUser()/requireUser().
-const PROTECTED_PREFIXES = ["/dashboard"];
+const PROTECTED_PREFIXES = ["/profile"];
 const GUEST_ONLY = ["/login", "/register"];
 
 const matches = (pathname, prefixes) =>
@@ -23,12 +23,12 @@ export async function proxy(request) {
   }
 
   if (matches(pathname, GUEST_ONLY) && session) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.redirect(new URL("/profile", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/profile/:path*", "/login", "/register"],
 };

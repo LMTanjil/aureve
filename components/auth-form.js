@@ -20,7 +20,7 @@ const MODES = {
 };
 
 function safeNext(value) {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
+  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/profile";
 }
 
 export function AuthForm({ mode }) {

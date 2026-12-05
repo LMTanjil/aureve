@@ -15,6 +15,10 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    // The account page moved to /profile.
+    return [{ source: "/dashboard", destination: "/profile", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {
