@@ -45,6 +45,18 @@ Request flow for protected pages: `proxy.js` sees a missing or invalid access to
 
 To protect a new area: add the prefix to `PROTECTED_PREFIXES` **and** `config.matcher` in `proxy.js` (the matcher must be static literals), and call `requireUser()`/`getCurrentUser()` wherever its data is read.
 
+## Search
+
+There is no search page. In the header, `components/storefront/header-search.js` (client) expands the search icon into an input (leftward from md, across the header row below md) and shows a results dropdown under the header. It positions against the header row, which must stay `relative`, and fetches live results from the public `GET /api/search?q=` (`app/api/search/route.js`), which wraps `searchProducts` in `lib/storefront/catalog.js` (uncached, 2-character minimum, 8 results).
+
+## Content pages
+
+All copy below is **placeholder**: `[bracketed]` values must be filled in, and the legal text needs legal review before launch.
+
+- `/legal/privacy|terms|cookies` (`lib/storefront/legal.js`) and `/help/shipping|returns|size-guide` (`lib/storefront/help.js`) render through `components/storefront/document-page.js`: numbered sections whose body blocks are a string (paragraph), `{ list }` or `{ table: { head, rows } }`.
+- `/about`, `/stores` and `/careers` read from `lib/storefront/company.js` and open with `components/storefront/page-intro.js`.
+- `/help/contact` takes its details from `CONTACT` in `legal.js`. `components/storefront/contact-form.js` validates on the client but isn't wired to a backend yet (its `send` is a TODO stub). Careers "Apply" links are `mailto:`.
+
 ## Design system
 
 Visual reference for every token and primitive: `/design-system` (`app/design-system/page.js`, noindex). Update it when adding primitives. All tokens and primitives live in `app/globals.css` (Tailwind v4 CSS-first; there is no `tailwind.config`). The look is monochrome, editorial, square-cornered, light-weight type. Stay on-system:
