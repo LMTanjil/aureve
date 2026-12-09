@@ -28,6 +28,9 @@
 .vscode/
 .idea/
 
+# claude code review gate marker (per machine)
+.claude/.reviewed
+
 # debug
 npm-debug.log*
 yarn-debug.log*
