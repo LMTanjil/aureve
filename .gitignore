@@ -25,7 +25,6 @@
 *.pem
 
 #ide
-.vscode/
 .idea/
 
 # claude code review gate marker (per machine)
@@ -38,7 +37,6 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
-.env*
 !.env.example
 
 # vercel
@@ -48,3 +46,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .neon
+config.bat
