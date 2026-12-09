@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 const MODES = {
   login: {
@@ -18,10 +19,6 @@ const MODES = {
     alt: { text: "Already registered?", href: "/login", label: "Sign in" },
   },
 };
-
-function safeNext(value) {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/profile";
-}
 
 export function AuthForm({ mode }) {
   const config = MODES[mode];
@@ -51,7 +48,7 @@ export function AuthForm({ mode }) {
       return;
     }
 
-    router.replace(safeNext(searchParams.get("next")));
+    router.replace(safeNextPath(searchParams.get("next")));
     router.refresh();
   }
 

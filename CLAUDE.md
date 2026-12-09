@@ -38,7 +38,7 @@ Two JWTs in httpOnly cookies, both HS256 with separate secrets:
 Layering (keep these boundaries):
 
 - `lib/auth/tokens.js` — sign/verify only, no DB and no `server-only`, because `proxy.js` imports it.
-- `lib/auth/cookies.js` — cookie names/options, `setAuthCookies`/`clearAuthCookies` (operate on a `NextResponse`), `safeNextPath` (open-redirect guard for `?next=`).
+- `lib/auth/cookies.js` — cookie names/options, `setAuthCookies`/`clearAuthCookies` (operate on a `NextResponse`), `safeNextPath` (open-redirect guard for `?next=`; it lives in the dependency-free `lib/auth/safe-next.js`, so client components can import it, and is re-exported here).
 - `lib/auth/session.js` — DB-backed `createSession`, `rotateSession`, `destroySession`, `revokeAllSessions`. Rotation is an atomic conditional `UPDATE … WHERE revoked_at IS NULL` that sets `replaced_by`. Presenting an already-rotated token within 30 s returns tokens for its successor (concurrent tabs/prefetches); later reuse revokes all of the user's sessions.
 - `lib/auth/current-user.js` — the data-access layer: `getCurrentUser()` (React `cache`d, returns only public columns) and `requireUser(nextPath)`. **Authorization must happen here, next to the data — not just in `proxy.js`.**
 
