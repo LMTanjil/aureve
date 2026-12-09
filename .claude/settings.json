@@ -1,26 +1,19 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run *)",
-      "Bash(npm install *)",
-      "Bash(npm init *)",
-      "Bash(npx *)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm build)",
+      "Bash(pnpm dev)",
       "Bash(node *)",
-      "Bash(nodemon *)",
       "Bash(git status)",
       "Bash(git diff *)",
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(git log *)",
       "Bash(git branch *)",
-      "Bash(git checkout *)",
-      "Bash(git stash *)",
-      "Bash(psql *)",
-      "Bash(mongosh *)",
       "Bash(mkdir *)",
       "Bash(cp *)",
       "Bash(mv *)",
-      "Bash(rm *)",
       "Bash(cat *)",
       "Bash(ls *)",
       "Bash(echo *)",
@@ -32,6 +25,10 @@
       "Bash(git merge *)",
       "Bash(git reset *)",
       "Bash(git rebase *)",
+      "Bash(git checkout *)",
+      "Bash(git stash *)",
+      "Bash(rm *)",
+      "Bash(psql *)",
       "Bash(npm uninstall *)",
       "Bash(dropdb *)",
       "Bash(createdb *)"
@@ -41,10 +38,25 @@
       "Read(.env.*)",
       "Edit(.env)",
       "Edit(.env.*)",
+      "Bash(cat .env*)",
+      "Bash(gh pr merge *)",
       "Bash(rm -rf /)",
       "Bash(sudo *)",
       "Bash(curl * | bash)",
       "Bash(wget * | bash)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require-review.sh"
+          }
+        ]
+      }
     ]
   }
 }
